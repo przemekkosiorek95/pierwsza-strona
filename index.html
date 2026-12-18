@@ -123,14 +123,125 @@
     footer { padding: 32px 0; border-top: 1px solid rgba(255,255,255,0.06); color: var(--muted); font-size: .9rem; }
     footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 
+    /* Pasek postępu przewijania */
+    #progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 20;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    /* Aktywny link w menu */
+    nav ul a.active { color: var(--text); }
+    nav ul a { position: relative; }
+    nav ul a::after {
+      content: ""; position: absolute; left: 0; bottom: -6px; height: 2px; width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s;
+    }
+    nav ul a.active::after, nav ul a:hover::after { width: 100%; }
+
+    /* Menu mobilne */
+    .menu-toggle {
+      display: none; background: none; border: 0; cursor: pointer;
+      width: 40px; height: 40px; position: relative;
+    }
+    .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after {
+      position: absolute; left: 8px; width: 24px; height: 2px; background: var(--text);
+      transition: transform .3s, background .3s; content: "";
+    }
+    .menu-toggle span { top: 19px; }
+    .menu-toggle span::before { left: 0; top: -7px; }
+    .menu-toggle span::after { left: 0; top: 7px; }
+    .menu-open .menu-toggle span { background: transparent; }
+    .menu-open .menu-toggle span::before { transform: translateY(7px) rotate(45deg); }
+    .menu-open .menu-toggle span::after { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Animowane tło hero */
+    #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .hero .typed { color: var(--accent-2); font-weight: 600; }
+    .hero .typed::after { content: "|"; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Karty: podświetlenie za kursorem */
+    .card { position: relative; overflow: hidden; }
+    .card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+      background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(124,92,255,.18), transparent 60%);
+    }
+    .card:hover::before { opacity: 1; }
+
+    /* Pojawianie się przy przewijaniu */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* Kalkulator oszczędności */
+    .calc {
+      max-width: 760px; margin: 0 auto; display: grid; gap: 28px;
+      grid-template-columns: 1.3fr 1fr; align-items: center;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius); padding: 36px;
+    }
+    .calc label { display: block; margin-bottom: 22px; color: var(--muted); }
+    .calc label b { color: var(--text); float: right; }
+    .calc input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--accent); cursor: pointer; }
+    .calc .result { text-align: center; }
+    .calc .result strong {
+      display: block; font-size: 2.8rem; line-height: 1.1;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .calc .result span { color: var(--muted); }
+    .calc .result .hours { margin-top: 14px; color: var(--text); }
+    .calc small { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; text-align: center; }
+
+    /* FAQ */
+    .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+    .faq details {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 18px 22px; transition: border-color .2s;
+    }
+    .faq details[open] { border-color: rgba(124,92,255,.5); }
+    .faq summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--accent-2); font-size: 1.3rem; line-height: 1; transition: transform .3s; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { color: var(--muted); margin-top: 12px; }
+
+    /* Przycisk „do góry” */
+    #to-top {
+      position: fixed; right: 22px; bottom: 22px; width: 46px; height: 46px; border-radius: 50%;
+      border: 0; cursor: pointer; font-size: 1.2rem; color: #fff; z-index: 15;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity .3s, transform .3s;
+    }
+    #to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+    #form-msg.error { color: #ff7a90; }
+    .contact input.invalid, .contact textarea.invalid { border-color: #ff7a90; }
+
     @media (max-width: 700px) {
-      nav ul { display: none; }
+      .menu-toggle { display: block; }
+      nav > .btn { display: none; }
+      nav ul {
+        position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
+        background: rgba(11, 13, 23, 0.97); border-bottom: 1px solid rgba(255,255,255,0.06);
+        max-height: 0; overflow: hidden; transition: max-height .35s ease;
+      }
+      nav ul a { display: block; padding: 14px 5%; }
+      nav ul a::after { display: none; }
+      .menu-open nav ul { max-height: 320px; }
       .hero { padding: 80px 0 70px; }
+      .calc { grid-template-columns: 1fr; padding: 26px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .hero .typed::after { animation: none; }
     }
   </style>
 </head>
 <body>
 
+  <div id="progress"></div>
   <header>
     <nav class="container">
       <a href="#" class="logo"><span>KOSERA</span></a>
@@ -138,18 +249,23 @@
         <li><a href="#uslugi">Usługi</a></li>
         <li><a href="#proces">Jak działamy</a></li>
         <li><a href="#o-nas">O nas</a></li>
+        <li><a href="#kalkulator">Kalkulator</a></li>
+        <li><a href="#faq">FAQ</a></li>
         <li><a href="#kontakt">Kontakt</a></li>
       </ul>
       <a href="#kontakt" class="btn">Bezpłatna konsultacja</a>
+      <button class="menu-toggle" aria-label="Otwórz menu" aria-expanded="false"><span></span></button>
     </nav>
   </header>
 
   <main>
     <section class="hero">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
       <div class="container">
         <div class="badge">Agencja sztucznej inteligencji</div>
         <h1>A New <em>Era</em> for Your Business</h1>
         <p>Kosera pomaga firmom oszczędzać czas i pieniądze dzięki automatyzacjom, inteligentnym asystentom i analizie danych. Technologia jutra, efekty już dziś.</p>
+        <p>Wdrażamy: <span class="typed" id="typed" aria-live="polite">chatboty AI</span></p>
         <div class="actions">
           <a href="#kontakt" class="btn">Porozmawiajmy o projekcie</a>
           <a href="#uslugi" class="btn btn-outline">Zobacz usługi</a>
@@ -159,27 +275,27 @@
 
     <section id="uslugi" class="section-alt">
       <div class="container">
-        <div class="section-title">
+        <div class="section-title reveal">
           <h2>Usługi</h2>
           <p>Wybierz obszar, w którym AI może pomóc Ci najbardziej.</p>
         </div>
         <div class="grid">
-          <div class="card">
+          <div class="card reveal">
             <div class="icon">🤖</div>
             <h3>Chatboty i asystenci AI</h3>
             <p>Asystenci, którzy obsługują klientów 24/7, odpowiadają na pytania i umawiają spotkania.</p>
           </div>
-          <div class="card">
+          <div class="card reveal">
             <div class="icon">⚙️</div>
             <h3>Automatyzacja procesów</h3>
             <p>Łączymy Twoje narzędzia i automatyzujemy powtarzalne zadania: maile, faktury, raporty.</p>
           </div>
-          <div class="card">
+          <div class="card reveal">
             <div class="icon">📊</div>
             <h3>Analiza danych</h3>
             <p>Zamieniamy dane w konkretne decyzje dzięki raportom i prognozom opartym na AI.</p>
           </div>
-          <div class="card">
+          <div class="card reveal">
             <div class="icon">🎓</div>
             <h3>Szkolenia z AI</h3>
             <p>Uczymy zespoły, jak bezpiecznie i skutecznie korzystać z narzędzi AI w codziennej pracy.</p>
@@ -190,45 +306,88 @@
 
     <section id="proces">
       <div class="container">
-        <div class="section-title">
+        <div class="section-title reveal">
           <h2>Jak działamy</h2>
           <p>Prosty proces od pomysłu do działającego rozwiązania.</p>
         </div>
         <div class="grid steps">
-          <div class="card"><h3>Analiza</h3><p>Poznajemy Twoją firmę i szukamy miejsc, gdzie AI da największy zysk.</p></div>
-          <div class="card"><h3>Projekt</h3><p>Przygotowujemy plan wdrożenia z jasnym zakresem, kosztem i terminem.</p></div>
-          <div class="card"><h3>Wdrożenie</h3><p>Budujemy, testujemy i uruchamiamy rozwiązanie w Twoim środowisku.</p></div>
-          <div class="card"><h3>Wsparcie</h3><p>Monitorujemy wyniki i rozwijamy rozwiązanie razem z Twoją firmą.</p></div>
+          <div class="card reveal"><h3>Analiza</h3><p>Poznajemy Twoją firmę i szukamy miejsc, gdzie AI da największy zysk.</p></div>
+          <div class="card reveal"><h3>Projekt</h3><p>Przygotowujemy plan wdrożenia z jasnym zakresem, kosztem i terminem.</p></div>
+          <div class="card reveal"><h3>Wdrożenie</h3><p>Budujemy, testujemy i uruchamiamy rozwiązanie w Twoim środowisku.</p></div>
+          <div class="card reveal"><h3>Wsparcie</h3><p>Monitorujemy wyniki i rozwijamy rozwiązanie razem z Twoją firmą.</p></div>
         </div>
       </div>
     </section>
 
     <section id="o-nas" class="section-alt">
       <div class="container">
-        <div class="section-title">
+        <div class="section-title reveal">
           <h2>Dlaczego Kosera?</h2>
           <p>Łączymy znajomość technologii z praktycznym podejściem do biznesu.</p>
         </div>
         <div class="stats">
-          <div><strong>24/7</strong><span>asystenci AI pracują bez przerwy</span></div>
-          <div><strong>2–6 tyg.</strong><span>typowy czas wdrożenia</span></div>
-          <div><strong>100%</strong><span>rozwiązań szytych na miarę</span></div>
+          <div class="reveal"><strong><span data-count="24">24</span>/7</strong><span>asystenci AI pracują bez przerwy</span></div>
+          <div class="reveal"><strong><span data-count="2">2</span>–<span data-count="6">6</span> tyg.</strong><span>typowy czas wdrożenia</span></div>
+          <div class="reveal"><strong><span data-count="100">100</span>%</strong><span>rozwiązań szytych na miarę</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kalkulator">
+      <div class="container">
+        <div class="section-title reveal">
+          <h2>Ile możesz zaoszczędzić?</h2>
+          <p>Przesuń suwaki i sprawdź, ile czasu i pieniędzy może odzyskać Twoja firma dzięki automatyzacji.</p>
+        </div>
+        <div class="calc reveal">
+          <div>
+            <label>Liczba pracowników <b id="v-people">5</b>
+              <input type="range" id="people" min="1" max="100" value="5">
+            </label>
+            <label>Godziny powtarzalnej pracy tygodniowo (na osobę) <b id="v-hours">8 h</b>
+              <input type="range" id="hours" min="1" max="30" value="8">
+            </label>
+            <label>Koszt godziny pracy <b id="v-rate">60 zł</b>
+              <input type="range" id="rate" min="30" max="300" step="10" value="60">
+            </label>
+          </div>
+          <div class="result">
+            <span>Szacowana oszczędność rocznie</span>
+            <strong id="savings">0 zł</strong>
+            <div class="hours"><b id="saved-hours">0</b> godzin odzyskanych w roku</div>
+          </div>
+          <small>Szacunek zakłada automatyzację ok. 60% powtarzalnych zadań i 46 tygodni pracy w roku.</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section-alt">
+      <div class="container">
+        <div class="section-title reveal">
+          <h2>Najczęstsze pytania</h2>
+          <p>Kliknij pytanie, aby zobaczyć odpowiedź.</p>
+        </div>
+        <div class="faq">
+          <details class="reveal"><summary>Czy moja firma jest za mała na AI?</summary><p>Nie. Nawet jedna automatyzacja, np. odpowiadanie na powtarzalne maile, potrafi oszczędzić kilka godzin tygodniowo w małym zespole.</p></details>
+          <details class="reveal"><summary>Ile kosztuje wdrożenie?</summary><p>To zależy od zakresu. Po bezpłatnej konsultacji dostajesz plan z konkretną wyceną i terminem, bez ukrytych kosztów.</p></details>
+          <details class="reveal"><summary>Czy moje dane są bezpieczne?</summary><p>Tak. Dobieramy narzędzia tak, by dane zostawały pod Twoją kontrolą, i dbamy o zgodność z RODO.</p></details>
+          <details class="reveal"><summary>Jak szybko zobaczę efekty?</summary><p>Typowe wdrożenie trwa od 2 do 6 tygodni, a pierwsze efekty widać zwykle już w pierwszym miesiącu działania.</p></details>
         </div>
       </div>
     </section>
 
     <section id="kontakt" class="contact">
       <div class="container">
-        <div class="section-title">
+        <div class="section-title reveal">
           <h2>Kontakt</h2>
           <p>Opisz krótko swój pomysł, a odezwiemy się z propozycją.</p>
         </div>
-        <form id="contact-form">
+        <form id="contact-form" novalidate>
           <input type="text" name="name" placeholder="Imię i nazwisko" required>
           <input type="email" name="email" placeholder="Adres e-mail" required>
           <textarea name="message" placeholder="W czym możemy pomóc?" required></textarea>
           <button type="submit" class="btn">Wyślij wiadomość</button>
-          <p id="form-msg"></p>
+          <p id="form-msg" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -241,12 +400,191 @@
     </div>
   </footer>
 
+  <button id="to-top" aria-label="Przewiń do góry">↑</button>
+
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
-    // Strona nie ma serwera, więc formularz tylko pokazuje podziękowanie.
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var header = document.querySelector('header');
+
+    // Menu mobilne
+    var toggle = document.querySelector('.menu-toggle');
+    toggle.addEventListener('click', function () {
+      var open = header.classList.toggle('menu-open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+    document.querySelectorAll('nav ul a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        header.classList.remove('menu-open');
+        toggle.setAttribute('aria-expanded', false);
+      });
+    });
+
+    // Pasek postępu, przycisk „do góry” i aktywny link w menu
+    var progress = document.getElementById('progress');
+    var toTop = document.getElementById('to-top');
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('nav ul a'));
+    function onScroll() {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      progress.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+      toTop.classList.toggle('show', h.scrollTop > 600);
+      var current = '';
+      navLinks.forEach(function (a) {
+        var sec = document.querySelector(a.getAttribute('href'));
+        if (sec && sec.getBoundingClientRect().top <= 120) current = a.getAttribute('href');
+      });
+      navLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === current); });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); });
+
+    // Pojawianie się elementów i liczniki
+    function countUp(el) {
+      var target = +el.dataset.count, start = null, dur = 1400;
+      if (reduceMotion) { el.textContent = target; return; }
+      function step(t) {
+        if (!start) start = t;
+        var p = Math.min((t - start) / dur, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('visible');
+          en.target.querySelectorAll('[data-count]').forEach(countUp);
+          io.unobserve(en.target);
+        });
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.reveal').forEach(function (el, i) {
+        el.style.transitionDelay = (i % 4) * 0.08 + 's';
+        io.observe(el);
+      });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
+    }
+
+    // Podświetlenie kart za kursorem
+    document.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    // Pisany tekst w hero
+    (function () {
+      var el = document.getElementById('typed');
+      var words = ['chatboty AI', 'automatyzacje', 'analizę danych', 'szkolenia z AI'];
+      if (reduceMotion) return;
+      var w = 0, i = words[0].length, del = true;
+      function tick() {
+        var word = words[w];
+        i += del ? -1 : 1;
+        el.textContent = word.slice(0, i);
+        var wait = del ? 45 : 90;
+        if (!del && i === word.length) { del = true; wait = 1800; }
+        else if (del && i === 0) { del = false; w = (w + 1) % words.length; wait = 300; }
+        setTimeout(tick, wait);
+      }
+      setTimeout(tick, 1800);
+    })();
+
+    // Animowana sieć „neuronów” w tle hero, reaguje na kursor
+    (function () {
+      var canvas = document.getElementById('hero-canvas');
+      var ctx = canvas.getContext('2d');
+      var hero = canvas.parentElement;
+      var pts = [], mouse = { x: -9999, y: -9999 }, W, H, dpr;
+      function resize() {
+        dpr = window.devicePixelRatio || 1;
+        W = hero.clientWidth; H = hero.clientHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.min(90, Math.round(W * H / 14000));
+        pts = [];
+        for (var k = 0; k < n; k++) {
+          pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4 });
+        }
+      }
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (var a = 0; a < pts.length; a++) {
+          var p = pts[a];
+          if (!reduceMotion) {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0 || p.x > W) p.vx *= -1;
+            if (p.y < 0 || p.y > H) p.vy *= -1;
+          }
+          var dxm = p.x - mouse.x, dym = p.y - mouse.y, dm = Math.sqrt(dxm * dxm + dym * dym);
+          if (dm < 140) {
+            ctx.strokeStyle = 'rgba(0,212,255,' + (1 - dm / 140) * .6 + ')';
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+          }
+          for (var b = a + 1; b < pts.length; b++) {
+            var q = pts[b], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
+            if (d < 12000) {
+              ctx.strokeStyle = 'rgba(124,92,255,' + (1 - d / 12000) * .35 + ')';
+              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = 'rgba(200,190,255,.8)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        if (!reduceMotion) requestAnimationFrame(draw);
+      }
+      hero.addEventListener('mousemove', function (e) {
+        var r = hero.getBoundingClientRect();
+        mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+        if (reduceMotion) draw();
+      });
+      hero.addEventListener('mouseleave', function () { mouse.x = mouse.y = -9999; });
+      window.addEventListener('resize', function () { resize(); if (reduceMotion) draw(); });
+      resize(); draw();
+    })();
+
+    // Kalkulator oszczędności
+    (function () {
+      var fmt = new Intl.NumberFormat('pl-PL');
+      var people = document.getElementById('people'), hours = document.getElementById('hours'), rate = document.getElementById('rate');
+      function calc() {
+        var saved = Math.round(people.value * hours.value * 0.6 * 46);
+        document.getElementById('v-people').textContent = people.value;
+        document.getElementById('v-hours').textContent = hours.value + ' h';
+        document.getElementById('v-rate').textContent = rate.value + ' zł';
+        document.getElementById('saved-hours').textContent = fmt.format(saved);
+        document.getElementById('savings').textContent = fmt.format(saved * rate.value) + ' zł';
+      }
+      [people, hours, rate].forEach(function (el) { el.addEventListener('input', calc); });
+      calc();
+    })();
+
+    // Formularz: strona nie ma serwera, więc sprawdzamy pola i pokazujemy podziękowanie.
     document.getElementById('contact-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      document.getElementById('form-msg').textContent = 'Dziękujemy! Odezwiemy się wkrótce.';
+      var msg = document.getElementById('form-msg');
+      var bad = [];
+      Array.prototype.forEach.call(this.elements, function (f) {
+        if (!f.name) return;
+        var ok = f.checkValidity() && f.value.trim() !== '';
+        f.classList.toggle('invalid', !ok);
+        if (!ok) bad.push(f);
+      });
+      if (bad.length) {
+        msg.classList.add('error');
+        msg.textContent = 'Uzupełnij poprawnie zaznaczone pola.';
+        bad[0].focus();
+        return;
+      }
+      msg.classList.remove('error');
+      var name = this.elements.name.value.trim().split(' ')[0];
+      msg.textContent = 'Dziękujemy, ' + name + '! Odezwiemy się wkrótce.';
       this.reset();
     });
   </script>
